@@ -26,6 +26,9 @@
     <!-- p5.js for Algorithmic Background -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 
+    <!-- css-doodle for Featured Animation -->
+    <script src="https://unpkg.com/css-doodle/css-doodle.min.js"></script>
+
     <style>
       html {
         background-color: var(--color-bg-950);
@@ -112,12 +115,164 @@
         object-fit: cover;
       }
 
+      /* Featured CSS-Doodle Animation Section */
+      .doodle-feature-section {
+        margin-top: 32px;
+      }
+
+      .doodle-card {
+        padding: 16px;
+      }
+
+      .doodle-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #05106a;
+        border: 1px solid rgba(142, 179, 89, 0.32);
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+        container-type: inline-size;
+      }
+
+      .doodle-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      .doodle-stage css-doodle {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .doodle-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 9%;
+        z-index: 5;
+        text-align: center;
+        pointer-events: none;
+        font: 400 clamp(0.85rem, 1.82cqw, 1.5rem)/1.2 "Futura",
+          "Century Gothic", "Avenir Next", sans-serif;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em; /* balances trailing letter-spacing */
+        color: rgba(255, 255, 255, 0.8);
+        mix-blend-mode: screen;
+        filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
+        padding: 0 16px;
+      }
+
+      .doodle-expand-btn {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(5, 16, 106, 0.55);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #ffffff;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .doodle-expand-btn:hover {
+        background: rgba(5, 16, 106, 0.85);
+        border-color: rgba(142, 179, 89, 0.7);
+        transform: translateY(-1px);
+      }
+
+      .doodle-expand-btn i {
+        width: 15px;
+        height: 15px;
+      }
+
+      /* Fullscreen Popout Viewer Modal */
+      .doodle-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(3, 6, 30, 0.96);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      .doodle-modal.open {
+        display: flex;
+      }
+
+      .doodle-modal-stage {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #05106a;
+        container-type: inline-size;
+      }
+
+      .doodle-close-btn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1010;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        background: rgba(5, 16, 106, 0.65);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #ffffff;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .doodle-close-btn:hover {
+        background: rgba(5, 16, 106, 0.92);
+        border-color: rgba(142, 179, 89, 0.8);
+        transform: scale(1.06);
+      }
+
+      .doodle-close-btn i {
+        width: 20px;
+        height: 20px;
+      }
+
+      body.modal-open {
+        overflow: hidden;
+      }
+
       @media (max-width: 860px) {
         .cloudinary-media-wrap {
           float: none;
           width: 100%;
           max-width: 100%;
           margin: 0 0 24px 0;
+        }
+
+        .doodle-frame {
+          aspect-ratio: 4 / 3;
         }
       }
     </style>
@@ -302,7 +457,311 @@
           </p>
         </div>
       </section>
+
+      <!-- FEATURED CSS-DOODLE ANIMATION -->
+      <section
+        class="subpage-section subpage-section-wide doodle-feature-section"
+        aria-label="Stew Oak Music 2027 Animation"
+      >
+        <div class="glass-card doodle-card">
+          <div class="doodle-frame" id="doodleInlineFrame">
+            <button
+              type="button"
+              class="doodle-expand-btn"
+              id="doodleExpandBtn"
+              aria-label="Open animation in fullscreen viewer"
+            >
+              <i data-lucide="maximize-2"></i>
+              <span>Fullscreen</span>
+            </button>
+
+            <div class="doodle-stage" id="doodleStage">
+              <css-doodle id="featuredDoodle">
+                @grid: 1x1 / 100% 100%;
+                :doodle {
+                  background: #05106a;
+                  overflow: hidden;
+                }
+                @nth(1) {
+                  @size: 100% 100%;
+                  position: absolute; inset: 0;
+                  scale: 1.4;
+                  background-repeat: no-repeat; background-size: 100% 100%;
+
+                /* 整个场景是一张 SVG：一幕升起，一幕绽放；时间只由 --rise 和 --burst 决定 */
+                background-image: @svg(
+                  viewBox: 0 0 1116 1116;
+                  style {
+                    svg { --loop: 6.8s; --burst: 2.48s; --phase: 3.4s; filter: url(#inkPrint); }
+
+                    /* 整个场景由 CSS 自己循环，一轮 6.8s。关键帧百分比 = 实际时刻（秒）/ 6.8s，
+                       注释里标了对应秒数；改时基要同步改百分比。
+                       所有动画统一后移 --phase: 3.4s：首帧停在烟花最盛处（封面帧），之后淡出、1s 静场、
+                       上升、再炸开；循环边界正好落在最盛处，无缝衔接。 */
+
+                    /* 第一幕 · 光迹：底部固定，clipPath 自下而上揭开；走过的部分静止，只有头部上移 */
+                    rect.reveal { animation: reveal var(--loop) cubic-bezier(.45, 0, .55, 1) infinite both; }
+                    g.head { animation: headRise var(--loop) cubic-bezier(.45, 0, .55, 1) infinite both; }
+                    g.trail { animation: trailFade var(--loop) ease-out infinite; }
+
+                    /* 第二幕 · 烟花：各层只写相对 --burst 的偏移 */
+                    g.aura, g.core, g.inner, g.fat, g.outer { transform-origin: 0 0; }
+                    g.aura { opacity: 0; animation: aura var(--loop) cubic-bezier(.2, .7, .3, 1) infinite; }
+                    g.core { animation: bloomCore var(--loop) cubic-bezier(.14, .8, .24, 1) infinite; }
+                    g.inner { animation: bloomInner var(--loop) cubic-bezier(.14, .8, .24, 1) infinite; }
+                    g.fat { animation: bloomFat var(--loop) cubic-bezier(.14, .8, .24, 1) infinite; }
+                    g.outer { animation: bloomOuter var(--loop) cubic-bezier(.14, .8, .24, 1) infinite; }
+                    g.aura ellipse { animation: glowOutAura var(--loop) linear infinite; }
+                    g.core ellipse { --t: calc(var(--burst) + .26s); }
+                    g.inner ellipse { --t: calc(var(--burst) + .31s); }
+                    g.fat ellipse { --t: calc(var(--burst) + .36s); }
+                    g.outer ellipse { --t: calc(var(--burst) + .41s); }
+                    .j0 { --j: 0s; } .j1 { --j: .012s; } .j2 { --j: .024s; } .j3 { --j: .036s; } .j4 { --j: .048s; } .j5 { --j: .06s; }
+                    /* 射线三段都是 6.8s 循环：关键帧先保持 p 秒初始态，再用负 delay 把起点对齐到各自 --t + --j */
+                    g.core ellipse, g.inner ellipse, g.fat ellipse, g.outer ellipse {
+                      animation: rayOut var(--loop) linear infinite,
+                                 rayThin var(--loop) linear infinite,
+                                 rayFade var(--loop) linear infinite;
+                      animation-delay: calc(var(--t) + var(--j) - 8.4s - var(--phase)),
+                                       calc(var(--t) + var(--j) - 7.8s - var(--phase)),
+                                       calc(var(--t) + var(--j) - 7.7s - var(--phase));
+                    }
+                    circle.flash { opacity: 0; transform-origin: 0 0; animation: flash var(--loop) cubic-bezier(.1, .7, .3, 1) infinite; }
+                    /* 其余固定时刻的动画共用同一个负 delay，把整条时间轴后移 --phase */
+                    rect.reveal, g.head, g.trail, g.aura, g.core, g.inner, g.fat, g.outer, g.aura ellipse, circle.flash {
+                      animation-delay: calc(-1 * var(--phase));
+                    }
+
+                    /* 星尘：和烟花同一层，比炸开稍晚；前 2s 保持隐藏，再用负 delay 对齐各圈 --base + --d */
+                    g.dust { fill: #f6f9ff; }
+                    g.ring { --base: calc(var(--burst) + .2s); }
+                    g.inner-dust { --base: calc(var(--burst) + .12s); }
+                    g.far-dust { --base: calc(var(--burst) + .24s); }
+                    g.dust circle {
+                      opacity: 0; transform-box: fill-box; transform-origin: center;
+                      animation: mote var(--loop) ease-out infinite;
+                      animation-delay: calc(var(--base) + var(--d, 0s) - 8.8s - var(--phase));
+                    }
+                    .m0 { fill: #f6f9ff; } .m1 { fill: #ffe6f8; } .m2 { fill: #cdeeff; }
+                    .d0 { --d: 0s; } .d1 { --d: .03s; } .d2 { --d: .06s; } .d3 { --d: .09s; } .d4 { --d: .12s; } .d5 { --d: .15s; }
+                    .d6 { --d: .18s; } .d7 { --d: .21s; } .d8 { --d: .24s; } .d9 { --d: .27s; } .d10 { --d: .3s; } .d11 { --d: .33s; }
+
+                    /* 每个关键帧的百分比换算自秒数，取消 CSS 与 JS 的配合 */
+                    @keyframes reveal {
+                      0%, 1.176% { y: 1112px; height: 4px; }        /* 0 – .08s */
+                      36.471%, 100% { y: 558px; height: 558px; }     /* 2.48s 抵达中心后保持 */
+                    }
+                    @keyframes headRise {
+                      0%, 1.176% { transform: translateY(0px); }
+                      36.471%, 100% { transform: translateY(-554px); }
+                    }
+                    @keyframes trailFade {
+                      0%, 36.324% { opacity: 1; }
+                      43.676%, 100% { opacity: 0; }                  /* 2.47 – 2.97s 淡出 */
+                    }
+                    @keyframes aura {
+                      0%, 36.471% { opacity: 0; transform: scale(.16); }
+                      44.118% { opacity: 1; }
+                      74.706%, 100% { opacity: 1; transform: scale(1); }
+                    }
+                    @keyframes glowOutAura {
+                      0%, 37.647% { opacity: 1; }
+                      80.294%, 100% { opacity: 0; }                  /* 2.56 – 5.46s */
+                    }
+                    @keyframes bloomCore {
+                      0%, 36.765% { opacity: 0; transform: scale(.08); }
+                      39.194% { opacity: 1; }
+                      54.118%, 100% { opacity: 1; transform: scale(1); }
+                    }
+                    @keyframes bloomInner {
+                      0%, 37.5% { opacity: 0; transform: scale(.08); }
+                      40.094% { opacity: 1; }
+                      56.029%, 100% { opacity: 1; transform: scale(1); }
+                    }
+                    @keyframes bloomFat {
+                      0%, 38.235% { opacity: 0; transform: scale(.08); }
+                      40.994% { opacity: 1; }
+                      57.941%, 100% { opacity: 1; transform: scale(1); }
+                    }
+                    @keyframes bloomOuter {
+                      0%, 38.971% { opacity: 0; transform: scale(.08); }
+                      41.894% { opacity: 1; }
+                      59.853%, 100% { opacity: 1; transform: scale(1); }
+                    }
+                    @keyframes flash {
+                      0%, 36.765% { opacity: 0; transform: scale(.15); }
+                      38.088% { opacity: 1; }
+                      45.588%, 100% { opacity: 0; transform: scale(1.9); }
+                    }
+                    @keyframes rayOut {
+                      0%, 23.529% { cy: -1; ry: 1; }
+                      59.559%, 100% { cy: -2; ry: 0; }
+                    }
+                    @keyframes rayThin {
+                      0%, 29.412% { rx: 1; }
+                      50.735%, 100% { rx: 0; }
+                    }
+                    @keyframes rayFade {
+                      0%, 32.353% { opacity: 1; }
+                      49.265%, 100% { opacity: 0; }
+                    }
+                    @keyframes mote {
+                      0%, 29.412% { opacity: 0; transform: scale(.1); }
+                      34.265% { opacity: 1; transform: scale(1.2); }
+                      39.118% { opacity: .3; transform: scale(1); }
+                      45.588% { opacity: .96; transform: scale(1.05); }
+                      54.485% { opacity: .42; }
+                      60.956% { opacity: .82; }
+                      69.853%, 100% { opacity: 0; transform: scale(.65); }
+                    }
+                  }
+                  defs {
+                    /* 光迹 */
+                    clipPath#reveal { rect.reveal { x: 440; y: 1112; width: 236; height: 4; } }
+                    linearGradient#line { x1: 0; y1: 558; x2: 0; y2: 1116; gradientUnits: userSpaceOnUse;
+                      stop { offset: 0; stop-color: #ffffff; stop-opacity: 1; }
+                      stop { offset: .1; stop-color: #f5faff; stop-opacity: .98; }
+                      stop { offset: .3; stop-color: #e2f2ff; stop-opacity: .92; }
+                      stop { offset: .55; stop-color: #c5e2ff; stop-opacity: .82; }
+                      stop { offset: .78; stop-color: #a9d1ff; stop-opacity: .68; }
+                      stop { offset: .93; stop-color: #96c3ff; stop-opacity: .52; }
+                      stop { offset: 1; stop-color: #8ab8ff; stop-opacity: .2; }
+                    }
+                    linearGradient#inner { x1: 0; y1: 558; x2: 0; y2: 1116; gradientUnits: userSpaceOnUse;
+                      stop { offset: 0; stop-color: #ffffff; stop-opacity: 1; }
+                      stop { offset: .35; stop-color: #f4faff; stop-opacity: .92; }
+                      stop { offset: .7; stop-color: #d5ebff; stop-opacity: .62; }
+                      stop { offset: 1; stop-color: #b6d9ff; stop-opacity: .3; }
+                    }
+                    linearGradient#mist { x1: 0; y1: 558; x2: 0; y2: 1116; gradientUnits: userSpaceOnUse;
+                      stop { offset: 0; stop-color: #d6ecff; stop-opacity: .36; }
+                      stop { offset: .45; stop-color: #b4d9ff; stop-opacity: .24; }
+                      stop { offset: .85; stop-color: #9bc9ff; stop-opacity: .1; }
+                      stop { offset: 1; stop-color: #8ab8ff; stop-opacity: 0; }
+                    }
+                    radialGradient#tip { cx: .5; cy: .5; r: .5;
+                      stop { offset: 0; stop-color: #ffffff; stop-opacity: .95; }
+                      stop { offset: .28; stop-color: #e4f3ff; stop-opacity: .55; }
+                      stop { offset: .62; stop-color: #9bc9ff; stop-opacity: .16; }
+                      stop { offset: 1; stop-color: #7fb3ff; stop-opacity: 0; }
+                    }
+                    radialGradient#tipCore { cx: .5; cy: .5; r: .5;
+                      stop { offset: 0; stop-color: #ffffff; stop-opacity: 1; }
+                      stop { offset: .5; stop-color: #f2f9ff; stop-opacity: .92; }
+                      stop { offset: 1; stop-color: #cfe8ff; stop-opacity: 0; }
+                    }
+                    filter#blur { filterUnits: userSpaceOnUse; x: -40; y: 520; width: 80; height: 620; feGaussianBlur { stdDeviation: 5.2; } }
+                    filter#chalk { filterUnits: userSpaceOnUse; x: -50; y: 520; width: 100; height: 620; color-interpolation-filters: sRGB;
+                      feTurbulence { type: fractalNoise; baseFrequency: .034 .016; numOctaves: 3; seed: 14; result: warp; }
+                      feDisplacementMap { in: SourceGraphic; in2: warp; scale: 4.2; xChannelSelector: R; yChannelSelector: G; result: rough; }
+                      feTurbulence { type: fractalNoise; baseFrequency: .72; numOctaves: 2; seed: 23; result: grain; }
+                      feColorMatrix { in: grain; type: matrix; values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.9 0 0 0 -.74"; result: speck; }
+                      feComposite { in: rough; in2: speck; operator: in; result: grainy; }
+                      feGaussianBlur { in: grainy; stdDeviation: .5; }
+                    }
+                    /* 夜空底色也放进 SVG：整张画连同背景一起过同一层纸面颗粒与油墨描边 */
+                    linearGradient#sky { x1: 0; y1: 0; x2: 0; y2: 1;
+                      stop { offset: 0; stop-color: #01015d; }
+                      stop { offset: .1; stop-color: #020264; }
+                      stop { offset: .2; stop-color: #02056d; }
+                      stop { offset: .3; stop-color: #030a79; }
+                      stop { offset: .42; stop-color: #051687; }
+                      stop { offset: .52; stop-color: #07218f; }
+                      stop { offset: .62; stop-color: #082f98; }
+                      stop { offset: .72; stop-color: #0a3e9f; }
+                      stop { offset: .84; stop-color: #0c54a8; }
+                      stop { offset: .93; stop-color: #0f68b3; }
+                      stop { offset: 1; stop-color: #116db6; }
+                    }
+                    radialGradient#skyGlow { gradientUnits: userSpaceOnUse; cx: 558; cy: 558; r: 558; gradientTransform: translate(558 558) scale(.88 .84) translate(-558 -558);
+                      stop { offset: 0; stop-color: #3664d6; stop-opacity: .2; }
+                      stop { offset: .46; stop-color: #1634a8; stop-opacity: .07; }
+                      stop { offset: .74; stop-color: #1634a8; stop-opacity: 0; }
+                    }
+                    filter#inkPrint { x: -5%; y: -5%; width: 110%; height: 110%; color-interpolation-filters: sRGB;
+                      feTurbulence { type: fractalNoise; baseFrequency: .06; numOctaves: 2; seed: 9; result: edgeNoise; }
+                      feDisplacementMap { in: SourceGraphic; in2: edgeNoise; scale: 2.2; xChannelSelector: R; yChannelSelector: G; result: inked; }
+                      feColorMatrix { in: inked; type: matrix; values: ".2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  0 0 0 1 0"; result: lum; }
+                      feTurbulence { type: fractalNoise; baseFrequency: .92; numOctaves: 2; seed: 7; stitchTiles: stitch; result: rawNoise; }
+                      feColorMatrix { in: rawNoise; type: matrix; values: "2.5 0 0 0 -0.75  2.5 0 0 0 -0.75  2.5 0 0 0 -0.75  0 0 0 0 1"; result: gnoise; }
+                      feComposite { in: lum; in2: gnoise; operator: arithmetic; k1: 0.60; k2: -0.30; k3: 0.03; k4: 0.485; result: deltaBias; }
+                      feComposite { in: inked; in2: deltaBias; operator: arithmetic; k1: 0; k2: 1; k3: 1; k4: -0.5; result: printed; }
+                    }
+                    /* 烟花 */
+                    linearGradient#go { x1: 0; y1: 1; x2: 0; y2: 0; stop { offset: 0; stop-color: #7a7ee9; } stop { offset: .34; stop-color: #b786eb; } stop { offset: .62; stop-color: #e89fe5; } stop { offset: .82; stop-color: #f9c4ec; } stop { offset: .94; stop-color: #fee8f8; } stop { offset: 1; stop-color: #ffffff; } }
+                    linearGradient#gf { x1: 0; y1: 1; x2: 0; y2: 0; stop { offset: 0; stop-color: #a67de6; } stop { offset: .38; stop-color: #e2a0e8; } stop { offset: .72; stop-color: #f9c5ee; } stop { offset: .9; stop-color: #ffe3f7; } stop { offset: 1; stop-color: #ffffff; } }
+                    linearGradient#gi { x1: 0; y1: 1; x2: 0; y2: 0; stop { offset: 0; stop-color: #1d83e6; } stop { offset: .35; stop-color: #43b5f2; } stop { offset: .68; stop-color: #9adffc; } stop { offset: .9; stop-color: #e8faff; } stop { offset: 1; stop-color: #ffffff; } }
+                    linearGradient#gc { x1: 0; y1: 1; x2: 0; y2: 0; stop { offset: 0; stop-color: #4db9f4; } stop { offset: .5; stop-color: #c6f0ff; } stop { offset: 1; stop-color: #ffffff; } }
+                    radialGradient#ha { cx: .5; cy: .5; r: .5; stop { offset: 0; stop-color: #f6c4f2; stop-opacity: .36; } stop { offset: .35; stop-color: #c095f2; stop-opacity: .2; } stop { offset: .68; stop-color: #5480eb; stop-opacity: .12; } stop { offset: 1; stop-color: #2c53d8; stop-opacity: 0; } }
+                    radialGradient#fw { cx: .5; cy: .5; r: .5; stop { offset: 0; stop-color: #ffffff; stop-opacity: .98; } stop { offset: .3; stop-color: #ecf6ff; stop-opacity: .7; } stop { offset: .65; stop-color: #bfe0ff; stop-opacity: .24; } stop { offset: 1; stop-color: #9bc8ff; stop-opacity: 0; } }
+                  }
+                  rect.sky { width: 1116; height: 1116; fill: url(#sky); }
+                  rect.sky-glow { width: 1116; height: 1116; fill: url(#skyGlow); }
+                  g.trail {
+                    g.mist-clip { clip-path: url(#reveal);
+                      g.mist { transform: translate(558 0);
+                        rect { x: $(-6 + @r(-.25, .25)); y: 559; width: $(12 + @r(-.5, .5)); height: 557; rx: 6; fill: url(#mist); filter: url(#blur); opacity: .62; }
+                      }
+                      g.line { transform: translate(558 0); filter: url(#chalk);
+                        rect.body { x: $(-3.2 + @r(-.1, .1)); y: 558; width: $(6.4 + @r(-.2, .2)); height: 558; rx: 3.2; fill: url(#line); opacity: .96; }
+                        rect.inner { x: -1.05; y: 560; width: 2.1; height: 554; rx: 1.05; fill: url(#inner); opacity: .8; }
+                      }
+                    }
+                    g.tip-pos { transform: translate(558 1112);
+                      g.head {
+                        ellipse { cx: 0; cy: 0; rx: 11; ry: 20; fill: url(#tip); opacity: .78; }
+                        ellipse { cx: 0; cy: -1; rx: 2.7; ry: 6.5; fill: url(#tipCore); }
+                      }
+                    }
+                  }
+                  g.fire { transform: translate(558 558);
+                    g.aura { ellipse { cx: 0; cy: 0; rx: 448; ry: 448; fill: url(#ha); } }
+                    circle.flash { cx: 0; cy: 0; r: 74; fill: url(#fw); }
+                    g.outer { fill: url(#go); ellipse*78 { cx: 0; cy: -1; rx: 1; ry: 1; transform: rotate($((n - 1) * 360 / N + @r(-2.2, 2.2))) translate(0 -$(@r(86, 138))) scale($(@r(2.4, 5.2)) $(@r(90, 132))); fill-opacity: @r(.7, 1); class: @pick(j0, j1, j2, j3, j4, j5); } }
+                    g.fat { fill: url(#gf); ellipse*36 { cx: 0; cy: -1; rx: 1; ry: 1; transform: rotate($((n - 1) * 360 / N + 5.3 + @r(-4.4, 4.4))) translate(0 -$(@r(100, 166))) scale($(@r(5.2, 8.8)) $(@r(46, 86))); fill-opacity: @r(.72, 1); class: @pick(j0, j1, j2, j3, j4, j5); } }
+                    g.inner { fill: url(#gi); ellipse*58 { cx: 0; cy: -1; rx: 1; ry: 1; transform: rotate($((n - 1) * 360 / N + 1.8 + @r(-4, 4))) translate(0 -$(@r(42, 96))) scale($(@r(2.4, 4.8)) $(@r(42, 78))); fill-opacity: @r(.72, 1); class: @pick(j0, j1, j2, j3, j4, j5); } }
+                    g.core { fill: url(#gc); ellipse*34 { cx: 0; cy: -1; rx: 1; ry: 1; transform: rotate($((n - 1) * 360 / N + @r(-6, 6))) translate(0 -$(@r(10, 32))) scale($(@r(1.5, 3.1)) $(@r(18, 38))); fill-opacity: @r(.78, 1); class: @pick(j0, j1, j2, j3, j4, j5); } }
+                  }
+                  g.dust {
+                    g.ring {
+                      circle*190 { cx: $(558 + (200 + 172 * sqrt(random())) * cos(2 * π * random())); cy: $(558 + (200 + 172 * sqrt(random())) * sin(2 * π * random())); r: $(.75 + 4.5 * pow(random(), 2.15)); opacity: @r(.64, 1); class: m$(floor(random() * 3)) d$(floor(random() * 12)); }
+                    }
+                    g.inner-dust {
+                      circle*100 { cx: $(558 + 180 * sqrt(random()) * cos(2 * π * random())); cy: $(558 + 180 * sqrt(random()) * sin(2 * π * random())); r: $(.6 + 3.1 * pow(random(), 2.3)); opacity: @r(.58, 1); class: m$(floor(random() * 3)) d$(floor(random() * 12)); }
+                    }
+                    g.far-dust {
+                      circle*30 { cx: $(558 + (300 + 86 * sqrt(random())) * cos(2 * π * random())); cy: $(558 + (300 + 86 * sqrt(random())) * sin(2 * π * random())); r: $(.6 + 2.2 * pow(random(), 2.2)); opacity: @r(.48, .9); class: m$(floor(random() * 2)) d$(floor(random() * 12)); }
+                    }
+                  }
+                );
+                }
+              </css-doodle>
+
+              <div class="doodle-caption">STEW OAK MUSIC 2027</div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- FULLSCREEN DOODLE VIEWER MODAL -->
+    <div
+      class="doodle-modal"
+      id="doodleModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Stew Oak Music 2027 Fullscreen Animation"
+    >
+      <button
+        type="button"
+        class="doodle-close-btn"
+        id="doodleCloseBtn"
+        aria-label="Close fullscreen viewer"
+      >
+        <i data-lucide="x"></i>
+      </button>
+      <div class="doodle-modal-stage" id="doodleModalStage"></div>
+    </div>
 
     <!-- FOOTER -->
     <footer class="site-footer">
@@ -515,7 +974,7 @@
       });
     </script>
 
-    <!-- NAVIGATION & ICON SCRIPT -->
+    <!-- NAVIGATION, MODAL & ICON SCRIPT -->
     <script>
       const myStuffDropdown = document.getElementById("myStuffDropdown");
       const myStuffBtn = document.getElementById("myStuffBtn");
@@ -532,6 +991,54 @@
         if (myStuffDropdown) {
           myStuffDropdown.classList.remove("open");
           if (myStuffBtn) myStuffBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // Fullscreen CSS-Doodle Popout Viewer
+      const doodleExpandBtn = document.getElementById("doodleExpandBtn");
+      const doodleCloseBtn = document.getElementById("doodleCloseBtn");
+      const doodleModal = document.getElementById("doodleModal");
+      const doodleModalStage = document.getElementById("doodleModalStage");
+      const doodleInlineFrame = document.getElementById("doodleInlineFrame");
+      const doodleStage = document.getElementById("doodleStage");
+
+      function openDoodleModal() {
+        if (!doodleModal || !doodleModalStage || !doodleStage) return;
+        doodleModalStage.appendChild(doodleStage);
+        doodleModal.classList.add("open");
+        document.body.classList.add("modal-open");
+      }
+
+      function closeDoodleModal() {
+        if (!doodleModal || !doodleInlineFrame || !doodleStage) return;
+        doodleInlineFrame.appendChild(doodleStage);
+        doodleModal.classList.remove("open");
+        document.body.classList.remove("modal-open");
+      }
+
+      if (doodleExpandBtn) {
+        doodleExpandBtn.addEventListener("click", openDoodleModal);
+      }
+
+      if (doodleCloseBtn) {
+        doodleCloseBtn.addEventListener("click", closeDoodleModal);
+      }
+
+      if (doodleModal) {
+        doodleModal.addEventListener("click", (e) => {
+          if (e.target === doodleModal) {
+            closeDoodleModal();
+          }
+        });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          doodleModal &&
+          doodleModal.classList.contains("open")
+        ) {
+          closeDoodleModal();
         }
       });
 
